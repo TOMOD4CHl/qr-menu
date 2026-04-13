@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+</head>
+<body>
+  <h1>🧑‍🍳 Staff Dashboard</h1>
+  <div id="orders"></div>
+
+  <script>
+    function loadOrders() {
+      fetch('/api/orders')
+        .then(res => res.json())
+        .then(data => {
+          const div = document.getElementById('orders');
+          div.innerHTML = '';
+
+          data.forEach(order => {
+            const box = document.createElement('div');
+            box.style.border = '1px solid black';
+            box.style.margin = '10px';
+            box.style.padding = '10px';
+
+            box.innerHTML = `
+              <b>Order ID:</b> ${order.id}<br>
+              <b>Status:</b> ${order.status}<br>
+              <b>Items:</b> ${order.items.map(i => i.name).join(', ')}<br>
+              <button onclick="confirmOrder(${order.id})">CONFIRM</button>
+              <button onclick="rejectOrder(${order.id})">REJECT</button>
+            `;
+
+            div.appendChild(box);
+          });
+        });
+    }
+
+    function confirmOrder(id) {
+      fetch('/api/orders/' + id + '/confirm', { method: 'POST' })
+        .then(() => loadOrders());
+    }
+
+    function rejectOrder(id) {
+      fetch('/api/orders/' + id + '/reject', { method: 'POST' })
+        .then(() => loadOrders());
+    }
+
+    setInterval(loadOrders, 3000);
+    loadOrders();
+  </script>
+</body>
+</html>
